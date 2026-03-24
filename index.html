@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مدقق صحة المصادر الأكاديمية - بحث ذكي متقدم</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .lang-switcher {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+        .lang-btn {
+            background: rgba(255,255,255,0.2);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 20px;
+            border-radius: 40px;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9rem;
+        }
+        .lang-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+        }
+        .lang-btn:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .university-header {
+            text-align: center;
+            margin-bottom: 35px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 30px;
+            padding: 25px 20px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .uni-name {
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        .college-name {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #f0f0f0;
+            margin-top: 8px;
+            border-top: 2px solid rgba(255,255,255,0.4);
+            display: inline-block;
+            padding-top: 8px;
+        }
+        .dept-name {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #ffecb3;
+            margin-top: 10px;
+        }
+        .designer-name {
+            font-size: 1rem;
+            font-weight: 400;
+            color: #ddd;
+            margin-top: 12px;
+        }
+        .reliability-badge {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #ffd966;
+            margin-top: 8px;
+            background: rgba(0,0,0,0.3);
+            display: inline-block;
+            padding: 5px 18px;
+            border-radius: 40px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .source-numbering-row {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        .source-numbering-row label {
+            font-weight: bold;
+            color: #333;
+        }
+        .start-number-input {
+            width: 100px;
+            padding: 8px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+        }
+        .start-number-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .numbering-hint {
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: monospace;
+            resize: vertical;
+            direction: ltr;
+            text-align: left;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-export {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        }
+
+        .example-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .example-item {
+            background: #e3f2fd;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: 0.2s;
+        }
+        .example-item:hover {
+            background: #bbdef5;
+            transform: scale(1.02);
+        }
+
+        .result-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+
+        .result-card.verified { border-right: 5px solid #4caf50; background: #f1f8f4; }
+        .result-card.warning { border-right: 5px solid #ff9800; background: #fff8e7; }
+        .result-card.error { border-right: 5px solid #f44336; background: #fff5f5; }
+        .result-card.replaced { border-right: 5px solid #2196f3; background: #e3f2fd; }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .source-number {
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .status-badge {
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+        .status-verified { background: #4caf50; color: white; }
+        .status-warning { background: #ff9800; color: white; }
+        .status-error { background: #f44336; color: white; }
+        .status-replaced { background: #2196f3; color: white; }
+
+        .candidates-container { margin-top: 15px; border-top: 1px solid #e0e0e0; padding-top: 15px; }
+        .candidate-item {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .candidate-item:hover { background: #f5f5f5; transform: translateX(-5px); }
+        .btn-replace { background: #4caf50; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        .btn-keep { background: #ff9800; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer; }
+        .ieee-citation { background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 10px 0; font-family: monospace; direction: ltr; text-align: left; border: 1px solid #dee2e6; font-size: 0.9em; white-space: pre-wrap; word-break: break-all; }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .stat-card { background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%); padding: 15px; border-radius: 10px; text-align: center; }
+        .stat-number { font-size: 2em; font-weight: bold; color: #667eea; }
+        .loading { text-align: center; padding: 40px; }
+        .spinner { border: 3px solid #f3f3f3; border-top: 3px solid #667eea; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; margin: 0 auto; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .footer { text-align: center; padding: 15px; color: white; font-size: 0.85em; }
+
+        @media (max-width: 768px) {
+            .card { padding: 20px; }
+            .uni-name { font-size: 1.5rem; }
+            .college-name { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="lang-switcher">
+        <button class="lang-btn active" data-lang="ar">🇸🇪 العربية</button>
+        <button class="lang-btn" data-lang="en">🇬🇧 English</button>
+    </div>
+
+    <div class="university-header" id="headerSection">
+        <div class="uni-name" id="uniName">الجامعة التقنية الشمالية</div>
+        <div class="college-name" id="collegeName">الكلية التقنية الهندسية - الموصل</div>
+        <div class="dept-name" id="deptName">تقنيات هندسة الصناعات الكيمياوية والنفطية</div>
+        <div class="designer-name" id="designerName">تصميم عزام عصام</div>
+        <div class="reliability-badge" id="reliabilityText">📊 فحص موثوقية المصادر</div>
+    </div>
+
+    <div class="card">
+        <div class="source-numbering-row">
+            <label id="startNumberLabel">🔢 رقم بداية الترقيم:</label>
+            <input type="number" id="startNumberInput" class="start-number-input" value="1" min="1" max="9999">
+            <span class="numbering-hint" id="numberingHint">سيتم ترقيم المصادر بهذا الرقم فما فوق (يحافظ على التسلسل المدخل)</span>
+        </div>
+        <textarea id="sourcesInput" placeholder="أدخل المصادر - كل مصدر في سطر منفصل
+
+مثال:
+10.1038/nature12345
+The Lancet, COVID-19 vaccine efficacy, 2021, Dr. John Smith
+Artificial Intelligence in Medicine: A Comprehensive Review 2023"></textarea>
+
+        <div class="button-group">
+            <button id="verifyBtn">🔍 ابدأ البحث الذكي</button>
+            <button id="exportBtn" style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); display: none;">📄 تصدير IEEE Style</button>
+            <button id="clearBtn" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">🗑️ مسح الكل</button>
+            <button id="examplesBtn" style="background: linear-gradient(135deg, #6c757d 0%, #495057 100%);">📋 أمثلة</button>
+        </div>
+
+        <div class="example-items" id="exampleContainer">
+            <span class="example-item" data-example="10.1038/nature12345">✅ DOI صحيح</span>
+            <span class="example-item" data-example="The Lancet, COVID-19 vaccine efficacy, 2021">📖 عنوان دقيق</span>
+            <span class="example-item" data-example="Artificial Intelligence Medicine Review 2023">📚 عنوان تقريبي</span>
+        </div>
+    </div>
+
+    <div id="results" style="display: none;"></div>
+    <div id="loading" style="display: none;" class="card"><div class="loading"><div class="spinner"></div><p id="loadingMsg">جاري البحث التدريجي...</p></div></div>
+    <div class="footer" id="footerMsg">🔍 البحث التدريجي: يبحث بـ5 كلمات، ثم 4، ثم 3 لضمان أفضل تطابق</div>
+</div>
+
+<script>
+    // Bilingual Dictionary
+    const langData = {
+        ar: {
+            uniName: "الجامعة التقنية الشمالية",
+            collegeName: "الكلية التقنية الهندسية - الموصل",
+            deptName: "تقنيات هندسة الصناعات الكيمياوية والنفطية",
+            designerName: "تصميم عزام عصام",
+            reliability: "📊 فحص موثوقية المصادر",
+            startNumberLabel: "🔢 رقم بداية الترقيم:",
+            numberingHint: "سيتم ترقيم المصادر بهذا الرقم فما فوق (يحافظ على التسلسل المدخل)",
+            placeholder: "أدخل المصادر - كل مصدر في سطر منفصل\n\nمثال:\n10.1038/nature12345\nThe Lancet, COVID-19 vaccine efficacy, 2021, Dr. John Smith\nArtificial Intelligence in Medicine: A Comprehensive Review 2023",
+            verifyBtn: "🔍 ابدأ البحث الذكي",
+            exportBtn: "📄 تصدير IEEE Style",
+            clearBtn: "🗑️ مسح الكل",
+            examplesBtn: "📋 أمثلة",
+            loadingMsg: "جاري البحث التدريجي...",
+            footerMsg: "🔍 البحث التدريجي: يبحث بـ5 كلمات، ثم 4، ثم 3 لضمان أفضل تطابق",
+            exampleItems: ["✅ DOI صحيح", "📖 عنوان دقيق", "📚 عنوان تقريبي"],
+            noSources: "الرجاء إدخال مصدر واحد على الأقل",
+            exportAlert: "لا توجد نتائج للتصدير",
+            statsTotal: "إجمالي المصادر",
+            statsVerified: "موثوقة",
+            statsReplaced: "تم استبدالها",
+            statsWarning: "بحاجة اختيار",
+            statsError: "غير موثوقة",
+            resultsTitle: "📋 نتائج البحث (البحث التدريجي)",
+            tipProgressive: "💡 <strong>تلميح:</strong> تم البحث تدريجياً بـ 5 كلمات، ثم 4، ثم 3 كلمات للعثور على أفضل تطابق.",
+            replacedFlag: "تم استبدال المصدر",
+            keptFlag: "المستخدم فضل الإبقاء على المصدر الأصلي"
+        },
+        en: {
+            uniName: "Northern Technical University",
+            collegeName: "Technical Engineering College - Mosul",
+            deptName: "Chemical and Petroleum Industries Engineering Technologies",
+            designerName: "Designed by Azzam Essam",
+            reliability: "📊 References Reliability Verification",
+            startNumberLabel: "🔢 Starting Number:",
+            numberingHint: "Sources will be numbered starting from this value (preserves input sequence)",
+            placeholder: "Enter sources - one per line\n\nExample:\n10.1038/nature12345\nThe Lancet, COVID-19 vaccine efficacy, 2021, Dr. John Smith\nArtificial Intelligence in Medicine: A Comprehensive Review 2023",
+            verifyBtn: "🔍 Start Smart Search",
+            exportBtn: "📄 Export IEEE Style",
+            clearBtn: "🗑️ Clear All",
+            examplesBtn: "📋 Examples",
+            loadingMsg: "Running progressive search...",
+            footerMsg: "🔍 Progressive Search: searches 5 words → 4 words → 3 words for optimal matching",
+            exampleItems: ["✅ Valid DOI", "📖 Exact Title", "📚 Approximate Title"],
+            noSources: "Please enter at least one source",
+            exportAlert: "No results to export",
+            statsTotal: "Total Sources",
+            statsVerified: "Verified",
+            statsReplaced: "Replaced",
+            statsWarning: "Needs Review",
+            statsError: "Unreliable",
+            resultsTitle: "📋 Search Results (Progressive Search)",
+            tipProgressive: "💡 <strong>Tip:</strong> Progressive search used 5-word, 4-word, then 3-word queries to find best match.",
+            replacedFlag: "Source was REPLACED",
+            keptFlag: "User chose to keep original source"
+        }
+    };
+
+    let currentLang = "ar";
+    let globalResults = []; // each result has originalIndex (actual number from start)
+    let currentStartNumber = 1;
+
+    function applyLanguage(lang) {
+        currentLang = lang;
+        const data = langData[lang];
+        document.documentElement.lang = lang === "ar" ? "ar" : "en";
+        document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+        document.getElementById("uniName").innerText = data.uniName;
+        document.getElementById("collegeName").innerText = data.collegeName;
+        document.getElementById("deptName").innerText = data.deptName;
+        document.getElementById("designerName").innerText = data.designerName;
+        document.getElementById("reliabilityText").innerHTML = data.reliability;
+        document.getElementById("startNumberLabel").innerText = data.startNumberLabel;
+        document.getElementById("numberingHint").innerText = data.numberingHint;
+        document.getElementById("sourcesInput").placeholder = data.placeholder;
+        document.getElementById("verifyBtn").innerHTML = data.verifyBtn;
+        document.getElementById("exportBtn").innerHTML = data.exportBtn;
+        document.getElementById("clearBtn").innerHTML = data.clearBtn;
+        document.getElementById("examplesBtn").innerHTML = data.examplesBtn;
+        document.getElementById("loadingMsg").innerHTML = data.loadingMsg;
+        document.getElementById("footerMsg").innerHTML = data.footerMsg;
+        const exampleSpans = document.querySelectorAll(".example-item");
+        if (exampleSpans.length === 3) {
+            exampleSpans[0].innerHTML = data.exampleItems[0];
+            exampleSpans[1].innerHTML = data.exampleItems[1];
+            exampleSpans[2].innerHTML = data.exampleItems[2];
+        }
+        if (globalResults.length > 0) {
+            displayAllResults(globalResults);
+        }
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".lang-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            applyLanguage(btn.getAttribute("data-lang"));
+        });
+    });
+
+    // Helper: get start number from input
+    function getStartNumber() {
+        let val = parseInt(document.getElementById("startNumberInput").value);
+        if (isNaN(val) || val < 1) val = 1;
+        return val;
+    }
+
+    // Core verification logic
+    function calculateSimilarity(str1, str2) {
+        if (!str1 || !str2) return 0;
+        const normalize = (s) => s.toLowerCase().replace(/[^\w\s\u0600-\u06FF]/g, '').replace(/\s+/g, ' ').trim();
+        const s1 = normalize(str1);
+        const s2 = normalize(str2);
+        if (s1 === s2) return 100;
+        const words1 = s1.split(' ');
+        const words2 = s2.split(' ');
+        let matchCount = 0, totalWeight = 0;
+        for (let word of words1) {
+            if (word.length > 2) { totalWeight++; if (words2.includes(word)) matchCount++; }
+        }
+        const wordSimilarity = totalWeight > 0 ? (matchCount / totalWeight) * 100 : 0;
+        const shorter = Math.min(words1.length, words2.length);
+        const longer = Math.max(words1.length, words2.length);
+        const lengthBonus = shorter > 0 ? (shorter / longer) * 20 : 0;
+        return Math.min(100, Math.max(0, wordSimilarity + lengthBonus));
+    }
+
+    async function progressiveSearch(originalTitle, authors = null, year = null) {
+        const stopWords = ['the','a','an','and','or','but','in','on','at','to','for','of','with','by','from','as','is','was','are','were','been','be','have','has','had'];
+        let words = originalTitle.toLowerCase().replace(/[^\w\s]/g, '').split(' ').filter(w => w.length > 2 && !stopWords.includes(w));
+        let bestResults = [], bestSimilarity = 0;
+        const wordCounts = [5,4,3];
+        for (let count of wordCounts) {
+            if (words.length < count) continue;
+            const searchQuery = words.slice(0, count).join(' ');
+            try {
+                let query = `query.bibliographic=${encodeURIComponent(searchQuery)}`;
+                if (authors) query += `&query.author=${encodeURIComponent(authors)}`;
+                if (year) query += `&filter=from-pub-date:${year},until-pub-date:${year}`;
+                const url = `https://api.crossref.org/works?${query}&rows=10&sort=score&order=desc`;
+                const response = await fetch(url, { headers: { 'Accept': 'application/json', 'User-Agent': 'SmartVerifier/2.0' } });
+                if (response.ok) {
+                    const data = await response.json();
+                    const items = data.message.items || [];
+                    for (let item of items) {
+                        const itemTitle = item.title ? item.title[0] : '';
+                        const similarity = calculateSimilarity(originalTitle, itemTitle);
+                        if (similarity > bestSimilarity) {
+                            bestSimilarity = similarity;
+                            bestResults = [{ work: item, title: itemTitle, similarity: similarity, searchWordCount: count }];
+                        } else if (similarity === bestSimilarity && similarity > 0) bestResults.push({ work: item, title: itemTitle, similarity: similarity, searchWordCount: count });
+                    }
+                }
+            } catch(e) { console.error(e); }
+            if (bestSimilarity >= 60) break;
+        }
+        const unique = [];
+        const seen = new Set();
+        for (let r of bestResults) { if (r.work.DOI && !seen.has(r.work.DOI)) { seen.add(r.work.DOI); unique.push(r); } else if (!r.work.DOI) unique.push(r); }
+        return { success: true, results: unique.slice(0,5), bestSimilarity };
+    }
+
+    function extractDOI(text) { const match = text.match(/10\.\d{4,9}\/[-._;()\/:A-Z0-9]+/gi); return match ? match[0] : null; }
+    function extractAuthors(text) { const match = text.match(/(?:by|author|authors?):\s*([^,.]+(?:,[^,.]+)*)/i) || text.match(/([A-Z][a-z]+ [A-Z][a-z]+(?:, [A-Z][a-z]+ [A-Z][a-z]+)*)/); return match ? match[1] : null; }
+    function extractYear(text) { const match = text.match(/\b(19|20)\d{2}\b/g); return match ? match[0] : null; }
+
+    async function searchByDOI(doi) {
+        try {
+            const url = `https://api.crossref.org/works/${encodeURIComponent(doi)}`;
+            const response = await fetch(url, { headers: { 'Accept': 'application/json', 'User-Agent': 'SmartVerifier/2.0' } });
+            if (response.ok) { const data = await response.json(); return { success: true, work: data.message, doi }; }
+            return { success: false };
+        } catch(e) { return { success: false }; }
+    }
+
+    function generateIEEECitation(work, sourceNumber, isReplaced = false, originalSource = null, userKept = false, searchInfo = null) {
+        if (!work) return `[${sourceNumber}] ${originalSource || 'Source not verified.'}`;
+        let authors = '';
+        if (work.author && work.author.length) {
+            const auths = work.author.slice(0,3).map(a => `${a.family || ''} ${a.given ? a.given.charAt(0)+'.' : ''}`.trim());
+            authors = auths.join(', ') + (work.author.length > 3 ? ', et al' : '');
+        } else authors = 'Anonymous';
+        const title = work.title ? work.title[0] : 'Untitled';
+        const container = (work['container-title'] && work['container-title'][0]) ? work['container-title'][0] : (work.publisher || 'Unknown Source');
+        let year = '';
+        if (work.created && work.created['date-time']) year = new Date(work.created['date-time']).getFullYear().toString();
+        else if (work.issued && work.issued['date-parts']) year = work.issued['date-parts'][0][0].toString();
+        else year = 'n.d.';
+        let citation = `[${sourceNumber}] ${authors}, “${title},” ${container}, ${year}.`;
+        if (work.DOI) citation += ` doi: ${work.DOI}.`;
+        
+        // Add flags based on status
+        if (isReplaced) {
+            citation += `\n% ⚠️ STATUS: REPLACED - Original source was: "${originalSource}"`;
+        }
+        if (userKept) {
+            citation += `\n% ℹ️ STATUS: USER KEPT ORIGINAL - User preferred to keep the original source despite available matches.`;
+        }
+        if (searchInfo?.searchWordCount && !isReplaced && !userKept) {
+            citation += `\n% Verified using ${searchInfo.searchWordCount}-word progressive search.`;
+        }
+        return citation;
+    }
+
+    async function verifySingleSource(source, actualNumber) {
+        const trimmed = source.trim();
+        if (!trimmed) return null;
+        const result = { 
+            originalIndex: actualNumber, 
+            originalInput: trimmed, 
+            candidates: [], 
+            status: 'pending', 
+            issues: [], 
+            ieeeCitation: null, 
+            wasReplaced: false, 
+            userKeptOriginal: false, 
+            bestMatchSimilarity: 0,
+            selectedMatch: null
+        };
+        const doi = extractDOI(trimmed);
+        if (doi) {
+            const doiRes = await searchByDOI(doi);
+            if (doiRes.success) {
+                result.candidates.push({ type: 'DOI', work: doiRes.work, title: doiRes.work.title?.[0] || '', similarity: 100, matchScore: 100, doi, searchInfo: { searchWordCount: 'direct' } });
+                result.selectedMatch = result.candidates[0];
+                result.status = 'verified';
+                result.ieeeCitation = generateIEEECitation(result.selectedMatch.work, result.originalIndex, false, null, false, result.selectedMatch.searchInfo);
+                return result;
+            } else result.issues.push(`DOI ${doi} not found - searching by title`);
+        }
+        let title = trimmed;
+        let authors = extractAuthors(trimmed);
+        let year = extractYear(trimmed);
+        if (authors) title = title.replace(authors, '').replace(/[,.]/g,'').trim();
+        if (year) title = title.replace(year,'').trim();
+        const searchRes = await progressiveSearch(title, authors, year);
+        if (searchRes.success && searchRes.results.length) {
+            result.bestMatchSimilarity = searchRes.bestSimilarity;
+            for (let cand of searchRes.results) result.candidates.push({ type: 'progressive', work: cand.work, title: cand.title, similarity: cand.similarity, matchScore: cand.similarity, doi: cand.work.DOI, searchInfo: { searchWordCount: cand.searchWordCount } });
+            const best = result.candidates.sort((a,b)=>b.matchScore - a.matchScore)[0];
+            if (best.matchScore >= 70) {
+                result.selectedMatch = best; result.status = 'verified';
+                result.ieeeCitation = generateIEEECitation(best.work, result.originalIndex, false, null, false, best.searchInfo);
+                result.issues.push(`✓ Good match (${Math.round(best.matchScore)}%) using ${best.searchInfo.searchWordCount} words`);
+            } else if (best.matchScore >= 50) {
+                result.status = 'warning';
+                result.issues.push(`⚠️ Medium match (${Math.round(best.matchScore)}%) - choose to replace or keep`);
+                result.ieeeCitation = `[${result.originalIndex}] ${result.originalInput}\n% Pending decision - ${Math.round(best.matchScore)}% match found`;
+            } else {
+                result.status = 'error';
+                result.issues.push(`❌ No good match (best ${Math.round(best.matchScore)}%)`);
+                result.ieeeCitation = `[${result.originalIndex}] ${result.originalInput}\n% No reliable match found - confidence: ${Math.round(best.matchScore)}%`;
+            }
+        } else {
+            result.status = 'error';
+            result.issues.push('❌ No results from database');
+            result.ieeeCitation = `[${result.originalIndex}] ${result.originalInput}\n% Source not found in Crossref database`;
+        }
+        return result;
+    }
+
+    async function verifySources() {
+        const input = document.getElementById('sourcesInput').value;
+        const sources = input.split('\n').filter(s => s.trim().length > 0);
+        if (sources.length === 0) { alert(langData[currentLang].noSources); return; }
+        
+        currentStartNumber = getStartNumber();
+        document.getElementById('loading').style.display = 'block';
+        document.getElementById('results').style.display = 'none';
+        document.getElementById('exportBtn').style.display = 'none';
+        
+        const all = [];
+        for (let i = 0; i < sources.length; i++) {
+            const actualNumber = currentStartNumber + i;
+            const res = await verifySingleSource(sources[i], actualNumber);
+            if (res) all.push(res);
+            await new Promise(r => setTimeout(r, 400));
+        }
+        globalResults = all;
+        displayAllResults(all);
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('results').style.display = 'block';
+        document.getElementById('exportBtn').style.display = 'inline-block';
+    }
+
+    function replaceSource(resultIdx, candIdx) {
+        const res = globalResults[resultIdx];
+        const cand = res.candidates[candIdx];
+        res.wasReplaced = true;
+        res.userKeptOriginal = false;
+        res.originalSourceBeforeReplace = res.originalInput;
+        res.selectedMatch = cand;
+        res.status = 'replaced';
+        res.ieeeCitation = generateIEEECitation(cand.work, res.originalIndex, true, res.originalInput, false, cand.searchInfo);
+        displayAllResults(globalResults);
+    }
+    
+    function keepSource(resultIdx) {
+        const res = globalResults[resultIdx];
+        res.userKeptOriginal = true;
+        res.wasReplaced = false;
+        res.status = 'warning';
+        res.ieeeCitation = generateIEEECitation(null, res.originalIndex, false, res.originalInput, true, null);
+        if (res.selectedMatch && res.selectedMatch.work) {
+            // also keep but mark user kept
+            res.ieeeCitation = generateIEEECitation(res.selectedMatch.work, res.originalIndex, false, res.originalInput, true, null);
+        } else {
+            res.ieeeCitation = `[${res.originalIndex}] ${res.originalInput}\n% ℹ️ STATUS: USER KEPT ORIGINAL - User preferred to keep the original source.`;
+        }
+        displayAllResults(globalResults);
+    }
+
+    function displayAllResults(results) {
+        const data = langData[currentLang];
+        const verified = results.filter(r=>r.status==='verified').length;
+        const replaced = results.filter(r=>r.status==='replaced').length;
+        const warnings = results.filter(r=>r.status==='warning' && !r.userKeptOriginal).length;
+        const errors = results.filter(r=>r.status==='error').length;
+        let html = `<div class="card"><div class="stats-grid">
+            <div class="stat-card"><div class="stat-number">${results.length}</div><div>${data.statsTotal}</div></div>
+            <div class="stat-card"><div class="stat-number" style="color:#4caf50;">${verified}</div><div>${data.statsVerified}</div></div>
+            <div class="stat-card"><div class="stat-number" style="color:#2196f3;">${replaced}</div><div>${data.statsReplaced}</div></div>
+            <div class="stat-card"><div class="stat-number" style="color:#ff9800;">${warnings}</div><div>${data.statsWarning}</div></div>
+            <div class="stat-card"><div class="stat-number" style="color:#f44336;">${errors}</div><div>${data.statsError}</div></div>
+        </div><h3>${data.resultsTitle}</h3>`;
+        
+        results.forEach((res, idx) => {
+            let statusClass='', statusBadge='', statusText='';
+            if (res.status==='verified') { statusClass='verified'; statusBadge='status-verified'; statusText='✓ '+data.statsVerified; }
+            else if (res.status==='replaced') { statusClass='replaced'; statusBadge='status-replaced'; statusText='🔄 '+data.statsReplaced; }
+            else if (res.status==='warning') { statusClass='warning'; statusBadge='status-warning'; statusText='⚠️ '+data.statsWarning; }
+            else { statusClass='error'; statusBadge='status-error'; statusText='✗ '+data.statsError; }
+            
+            html += `<div class="result-card ${statusClass}"><div class="result-header"><div><span class="source-number">${res.originalIndex}</span> <span class="status-badge ${statusBadge}">${statusText}</span></div></div>
+            <div><strong>📌 ${currentLang==='ar'?'النص المدخل':'Input:'}</strong><br><code>${escapeHtml(res.originalInput)}</code></div>`;
+            
+            if(res.wasReplaced && res.originalSourceBeforeReplace) {
+                html+=`<div class="replacement-info" style="background:#e3f2fd;padding:8px;margin:10px 0;border-radius:6px;"><strong>🔄 ${data.replacedFlag}</strong><br>${currentLang==='ar'?'الأصلي':'Original'}: ${escapeHtml(res.originalSourceBeforeReplace)}</div>`;
+            }
+            if(res.userKeptOriginal) {
+                html+=`<div style="background:#fff3e0;padding:8px;margin:10px 0;border-radius:6px;">📌 ${data.keptFlag}</div>`;
+            }
+            if(res.issues.length) html+=`<ul style="margin:10px 0">${res.issues.map(i=>`<li>${escapeHtml(i)}</li>`).join('')}</ul>`;
+            
+            if((res.status==='warning'||res.status==='error') && !res.userKeptOriginal && !res.wasReplaced && res.candidates.length) {
+                html+=`<div class="candidates-container"><strong>${currentLang==='ar'?'🔎 أقرب التطابقات':'🔎 Best matches'}:</strong>`;
+                res.candidates.slice(0,5).forEach((cand,cidx)=>{
+                    html+=`<div class="candidate-item"><div><b>📖 ${escapeHtml(cand.title.substring(0,100))}</b><br>${currentLang==='ar'?'تطابق':'Match'}: ${Math.round(cand.matchScore)}% ${cand.doi?`DOI:${cand.doi}`:''}</div>
+                    <div><button class="btn-replace" onclick="replaceSource(${idx},${cidx})">${currentLang==='ar'?'🔄 استبدال':'Replace'}</button>
+                    <button class="btn-keep" onclick="keepSource(${idx})">${currentLang==='ar'?'📌 إبقاء':'Keep'}</button></div></div>`;
+                });
+                html+=`<div style="margin-top:10px;padding:8px;background:#e3f2fd;">${data.tipProgressive}</div></div>`;
+            }
+            
+            if(res.selectedMatch && res.selectedMatch.work && (res.status==='verified'||res.status==='replaced') && !res.userKeptOriginal) {
+                html+=`<div class="metadata" style="margin:10px 0"><strong>✅ ${currentLang==='ar'?'المصدر المعتمد':'Verified source'}:</strong> ${escapeHtml(res.selectedMatch.work.title?.[0]||'')}<br>DOI: ${res.selectedMatch.work.DOI||'N/A'}<br>Match: ${Math.round(res.selectedMatch.matchScore)}%</div>`;
+            }
+            html+=`<div class="ieee-citation"><strong>📄 IEEE Style:</strong><br><code>${escapeHtml(res.ieeeCitation)}</code></div></div>`;
+        });
+        html+=`<div style="text-align:center;margin-top:15px">${data.tipProgressive}</div></div>`;
+        document.getElementById('results').innerHTML = html;
+    }
+
+    function exportIEEE() {
+        if(!globalResults.length) { alert(langData[currentLang].exportAlert); return; }
+        const data = langData[currentLang];
+        let content = `% IEEE Style References - Generated by Academic Source Verifier\n% Date: ${new Date().toLocaleString()}\n% Progressive Search Method (5→4→3 words)\n% Start Number: ${currentStartNumber}\n% ============================================\n\n`;
+        globalResults.forEach(res => {
+            content += res.ieeeCitation + "\n\n";
+        });
+        content += `% ============================================\n% Legend: REPLACED = source was replaced with verified one\n%         USER KEPT ORIGINAL = user preferred original source\n% ============================================\n`;
+        const blob = new Blob([content], {type:'text/plain'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `ieee_citations_start_${currentStartNumber}_${Date.now()}.bib`;
+        a.click(); URL.revokeObjectURL(a.href);
+    }
+    
+    function clearResults() { document.getElementById('sourcesInput').value = ''; document.getElementById('results').style.display='none'; document.getElementById('exportBtn').style.display='none'; globalResults=[]; }
+    function addExample(src) { const ta = document.getElementById('sourcesInput'); ta.value = ta.value ? ta.value+'\n'+src : src; }
+    function loadExamples() { document.getElementById('sourcesInput').value = `10.1038/nature12345\nThe Lancet, COVID-19 vaccine efficacy, 2021, Dr. John Smith\nArtificial Intelligence Medicine Review 2023\nA Comprehensive Study on Machine Learning Applications in Healthcare 2022`; }
+    function escapeHtml(s) { if(!s) return ''; return s.replace(/[&<>]/g, function(m){ if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    window.replaceSource = replaceSource;
+    window.keepSource = keepSource;
+    document.getElementById('verifyBtn').onclick = verifySources;
+    document.getElementById('exportBtn').onclick = exportIEEE;
+    document.getElementById('clearBtn').onclick = clearResults;
+    document.getElementById('examplesBtn').onclick = loadExamples;
+    document.querySelectorAll('.example-item').forEach(el => { el.onclick = () => addExample(el.getAttribute('data-example') || el.innerText.split(' ').slice(1).join(' ')); });
+    applyLanguage('ar');
+</script>
+</body>
+</html>
